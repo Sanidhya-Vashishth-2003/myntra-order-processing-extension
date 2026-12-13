@@ -1,0 +1,10 @@
+# Never commit real SKU lists, tracking IDs, or operational exports
+*.csv
+*.xlsx
+*.xls
+.env
+.env.*
+*.zip
+*.log
+.DS_Store
+Thumbs.db

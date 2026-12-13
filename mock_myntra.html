@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Myntra mDirect Simulator — Packer Pro Testbed</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-main: #0a0c10;
+      --bg-card: #12151e;
+      --bg-input: #1a1e2c;
+      --border: #262c3e;
+      --border-focus: #7c3aed;
+      --text-main: #f3f4f6;
+      --text-sub: #9ca3af;
+      --accent: #8b5cf6;
+      --accent-glow: rgba(139, 92, 246, 0.25);
+      --success: #10b981;
+      --success-glow: rgba(16, 185, 129, 0.15);
+      --danger: #ef4444;
+      --danger-glow: rgba(239, 68, 68, 0.15);
+      --warning: #f59e0b;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow-x: hidden;
+    }
+
+    /* Header Styling */
+    header {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      font-size: 24px;
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      box-shadow: 0 4px 14px rgba(139, 92, 246, 0.4);
+    }
+
+    .brand-title h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-title p {
+      font-size: 11px;
+      color: var(--text-sub);
+    }
+
+    .badge-live {
+      background: var(--success-glow);
+      color: var(--success);
+      border: 1px solid var(--success);
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 20px;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge-live::before {
+      content: '';
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      background: var(--success);
+      border-radius: 50%;
+      animation: blink 1.5s infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Layout */
+    .container {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 24px;
+      padding: 24px;
+      max-width: 1400px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 968px) {
+      .container {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    }
+
+    .card-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 16px;
+      font-weight: 600;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Terminal/Mock Screen UI */
+    .terminal-section {
+      min-height: 480px;
+    }
+
+    /* Banner Container (Myntra Error/Info Banners) */
+    .banner-container {
+      min-height: 50px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .u-banner-title {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      animation: slideDown 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .u-banner-title.success {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-10px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    /* Warehouse Terminal Input Blocks */
+    .terminal-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 24px;
+      background: #0d0f17;
+      border-radius: var(--radius-sm);
+      border: 1px dashed var(--border);
+      padding: 40px;
+      position: relative;
+    }
+
+    .terminal-step {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .terminal-step.hidden {
+      display: none;
+    }
+
+    .terminal-step label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--text-sub);
+    }
+
+    .terminal-step input[type="text"] {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 14px 18px;
+      font-size: 15px;
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: all 0.3s;
+      width: 100%;
+    }
+
+    .terminal-step input[type="text"]:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 4px var(--accent-glow);
+    }
+
+    .btn-action {
+      background: linear-gradient(135deg, var(--accent), #a78bfa);
+      color: white;
+      border: none;
+      padding: 14px 24px;
+      font-size: 15px;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      width: 100%;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+    }
+
+    .btn-action:hover {
+      box-shadow: 0 4px 15px var(--accent-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-action.pass-btn {
+      background: linear-gradient(135deg, #3b82f6, #60a5fa);
+    }
+
+    .btn-action.pack-btn {
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    }
+
+    .btn-action.next-btn {
+      background: linear-gradient(135deg, #10b981, #34d399);
+    }
+
+    /* Terminal Status Indicators */
+    .terminal-info-overlay {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      font-size: 11px;
+      color: var(--text-sub);
+      background: var(--bg-card);
+      padding: 4px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    /* Control Panel UI */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .control-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      letter-spacing: 0.5px;
+    }
+
+    .control-option {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      transition: all 0.2s;
+    }
+
+    .control-option:hover {
+      border-color: var(--accent);
+      background: rgba(139, 92, 246, 0.05);
+    }
+
+    .control-option input[type="radio"],
+    .control-option input[type="checkbox"] {
+      accent-color: var(--accent);
+      width: 16px;
+      height: 16px;
+    }
+
+    /* Event Logs */
+    .log-container {
+      background: #06070a;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11.5px;
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .log-entry {
+      color: var(--text-sub);
+      line-height: 1.4;
+      display: flex;
+      gap: 8px;
+    }
+
+    .log-time {
+      color: var(--accent);
+    }
+
+    .log-msg.event {
+      color: #3b82f6;
+    }
+
+    .log-msg.success {
+      color: var(--success);
+    }
+
+    .log-msg.error {
+      color: var(--danger);
+    }
+
+    /* Helper info blocks */
+    .helper-box {
+      background: rgba(139, 92, 246, 0.05);
+      border: 1px solid rgba(139, 92, 246, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: #c084fc;
+    }
+
+    .helper-box code {
+      background: #000;
+      color: #f472b6;
+      padding: 2px 5px;
+      border-radius: 4px;
+      font-family: 'Fira Code', monospace;
+      font-size: 11.5px;
+    }
+
+    .reset-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      padding: 8px 16px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .reset-btn:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: var(--text-sub);
+    }
+
+    .copy-btn {
+      background: #252b3d;
+      border: none;
+      color: var(--text-main);
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .copy-btn:hover {
+      background: var(--accent);
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand">
+      <div class="brand-icon">M</div>
+      <div class="brand-title">
+        <h1>Myntra mDirect Simulator</h1>
+        <p>Packer Pro Testbed Environment</p>
+      </div>
+    </div>
+    <div class="badge-live">SIMULATION RUNNING</div>
+  </header>
+
+  <div class="container">
+    
+    <!-- Left Column: The Warehouse Terminal Emulator -->
+    <div class="card terminal-section">
+      <div class="card-title">
+        <span>Warehouse Terminal Display</span>
+        <button class="reset-btn" id="resetUiBtn">Reset Screen</button>
+      </div>
+
+      <!-- Banner Container for error messages / toast updates -->
+      <div class="banner-container" id="bannerContainer">
+        <!-- Dynamic banners will render here -->
+      </div>
+
+      <div class="terminal-workspace">
+        <div class="terminal-info-overlay" id="currentStateLabel">State: Picklist Entry</div>
+
+        <!-- STEP 1: Picklist Entry -->
+        <div class="terminal-step" id="stepPicklist">
+          <label>Scan / Type Picklist ID</label>
+          <input type="text" placeholder="Scan/Type Picklist ID" id="picklistInput" autocomplete="off">
+        </div>
+
+        <!-- STEP 2: SKU Entry -->
+        <div class="terminal-step hidden" id="stepSku">
+          <label>Scan Myntra / Seller SKU</label>
+          <input type="text" placeholder="Scan Myntra/Seller SKU" id="skuInput" autocomplete="off">
+        </div>
+
+        <!-- STEP 3: Click PASS Button -->
+        <div class="terminal-step hidden" id="stepPass">
+          <label>Confirm Inspection</label>
+          <button class="btn-action pass-btn" id="passBtn">PASS</button>
+        </div>
+
+        <!-- STEP 3.5: Click PACK Button -->
+        <div class="terminal-step hidden" id="stepPack">
+          <label>Confirm Packing Status</label>
+          <button class="btn-action pack-btn" id="packBtn">PACK</button>
+        </div>
+
+        <!-- STEP 4 & 5: Cover ID Scan -->
+        <div class="terminal-step hidden" id="stepCover">
+          <label>Scan Polybag/Cover ID</label>
+          <input type="text" placeholder="Scan Here" id="coverInput" autocomplete="off">
+        </div>
+
+        <!-- STEP 6: Click Scan Next -->
+        <div class="terminal-step hidden" id="stepScanNext">
+          <label>Complete Cycle</label>
+          <button class="btn-action next-btn" id="scanNextBtn">Scan Next</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Right Column: Control Panel & Live Logs -->
+    <div class="card">
+      <div class="card-title">Simulator Control Panel</div>
+      
+      <div class="helper-box">
+        To test the extension:<br>
+        1. Set your Picklist ID in the extension popup to <code>PL-MOCK-99</code><br>
+        2. Set SKUs to: <code>SKU-A, SKU-B</code> (or upload a CSV)<br>
+        3. Use the toggle below to trigger the CLOSED Picklist status banner.
+      </div>
+
+      <!-- Scenario Injectors -->
+      <div class="control-group">
+        <span class="control-label">Picklist Verification Behavior</span>
+        
+        <label class="control-option">
+          <span>Accept Picklist (Normal Flow)</span>
+          <input type="radio" name="picklistBehavior" value="normal" checked>
+        </label>
+
+        <label class="control-option">
+          <span>Reject as CLOSED Picklist</span>
+          <input type="radio" name="picklistBehavior" value="closed">
+        </label>
+      </div>
+
+      <div class="control-group">
+        <span class="control-label">SKU Entry Behavior</span>
+        
+        <label class="control-option">
+          <span>Normal flow</span>
+          <input type="radio" name="skuBehavior" value="normal" checked>
+        </label>
+
+        <label class="control-option">
+          <span>Trigger "Order is packed" (Skip SKU)</span>
+          <input type="radio" name="skuBehavior" value="packed">
+        </label>
+
+        <label class="control-option">
+          <span>Trigger SKU Error Banner</span>
+          <input type="radio" name="skuBehavior" value="error">
+        </label>
+      </div>
+
+      <!-- Live Log Output -->
+      <div class="control-group">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="control-label">DOM & Click Interaction Logs</span>
+          <button class="copy-btn" id="clearLogsBtn">Clear Logs</button>
+        </div>
+        <div class="log-container" id="logContainer">
+          <div class="log-entry"><span class="log-time">[00:00:00]</span> <span class="log-msg">Simulator initialized. Ready for automation input...</span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    // Elements
+    const picklistInput = document.getElementById('picklistInput');
+    const skuInput = document.getElementById('skuInput');
+    const passBtn = document.getElementById('passBtn');
+    const packBtn = document.getElementById('packBtn');
+    const coverInput = document.getElementById('coverInput');
+    const scanNextBtn = document.getElementById('scanNextBtn');
+    const currentStateLabel = document.getElementById('currentStateLabel');
+    const bannerContainer = document.getElementById('bannerContainer');
+    const logContainer = document.getElementById('logContainer');
+
+    const stepPicklist = document.getElementById('stepPicklist');
+    const stepSku = document.getElementById('stepSku');
+    const stepPass = document.getElementById('stepPass');
+    const stepPack = document.getElementById('stepPack');
+    const stepCover = document.getElementById('stepCover');
+    const stepScanNext = document.getElementById('stepScanNext');
+
+    // State
+    let currentState = 'picklist_entry'; // picklist_entry | sku_entry | wait_pass | wait_pack | cover_entry | wait_scan_next
+
+    // Add entry to screen console logs
+    function addLog(msg, type = '') {
+      const now = new Date();
+      const timeStr = now.toTimeString().split(' ')[0];
+      const entry = document.createElement('div');
+      entry.className = 'log-entry';
+      entry.innerHTML = `<span class="log-time">[${timeStr}]</span> <span class="log-msg ${type}">${msg}</span>`;
+      logContainer.appendChild(entry);
+      logContainer.scrollTop = logContainer.scrollHeight;
+    }
+
+    // Set UI Screen State
+    function transitionTo(state) {
+      currentState = state;
+      currentStateLabel.textContent = `State: ${state.toUpperCase().replace('_', ' ')}`;
+
+      // Hide all steps first
+      [stepPicklist, stepSku, stepPass, stepPack, stepCover, stepScanNext].forEach(el => el.classList.add('hidden'));
+
+      if (state === 'picklist_entry') {
+        stepPicklist.classList.remove('hidden');
+        picklistInput.value = '';
+        picklistInput.focus();
+      } else if (state === 'sku_entry') {
+        stepSku.classList.remove('hidden');
+        skuInput.value = '';
+        skuInput.focus();
+      } else if (state === 'wait_pass') {
+        stepPass.classList.remove('hidden');
+      } else if (state === 'wait_pack') {
+        stepPack.classList.remove('hidden');
+      } else if (state === 'cover_entry') {
+        stepCover.classList.remove('hidden');
+        coverInput.value = '';
+        coverInput.focus();
+      } else if (state === 'wait_scan_next') {
+        stepScanNext.classList.remove('hidden');
+      }
+    }
+
+    // Reset everything
+    function resetSimulator() {
+      bannerContainer.innerHTML = '';
+      transitionTo('picklist_entry');
+      addLog('Simulator UI reset to initial state.', 'event');
+    }
+
+    // Input change / keydown handlers
+    picklistInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = picklistInput.value.trim();
+        addLog(`⌨️ Input received on Picklist field: "${val}" (Enter pressed)`, 'event');
+        
+        // Check picklist behavior
+        const behavior = document.querySelector('input[name="picklistBehavior"]:checked').value;
+        bannerContainer.innerHTML = '';
+
+        if (behavior === 'closed') {
+          addLog(`⚠️ Picklist is closed. Displaying Invalid Picklist Status banner.`, 'error');
+          const errorBanner = document.createElement('div');
+          errorBanner.className = 'u-banner-title';
+          errorBanner.innerHTML = `[48] : Invalid picklist status: CLOSED [GENIE]`;
+          bannerContainer.appendChild(errorBanner);
+        } else {
+          addLog(`✅ Picklist accepted: "${val}"`, 'success');
+          transitionTo('sku_entry');
+        }
+      }
+    });
+
+    skuInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = skuInput.value.trim();
+        addLog(`⌨️ Input received on SKU field: "${val}" (Enter pressed)`, 'event');
+
+        // Check SKU behavior
+        const behavior = document.querySelector('input[name="skuBehavior"]:checked').value;
+        bannerContainer.innerHTML = '';
+
+        if (behavior === 'packed') {
+          addLog(`ℹ️ SKU behavior set to "Already Packed". Displaying banner.`, 'event');
+          const skipBanner = document.createElement('div');
+          skipBanner.className = 'u-banner-title success';
+          skipBanner.innerHTML = `Order is packed`;
+          bannerContainer.appendChild(skipBanner);
+          // Stay on SKU entry (extension should skip to next SKU)
+        } else if (behavior === 'error') {
+          addLog(`⚠️ SKU behavior set to "Error". Displaying error banner.`, 'error');
+          const errBanner = document.createElement('div');
+          errBanner.className = 'u-banner-title';
+          errBanner.innerHTML = `Invalid input provided SKU barcode: ${val}`;
+          bannerContainer.appendChild(errBanner);
+        } else {
+          addLog(`✅ SKU accepted: "${val}". Waiting for inspection...`, 'success');
+          transitionTo('wait_pass');
+        }
+      }
+    });
+
+    passBtn.addEventListener('click', () => {
+      addLog(`🖱️ Click event captured on PASS button.`, 'event');
+      transitionTo('wait_pack');
+    });
+
+    packBtn.addEventListener('click', () => {
+      addLog(`🖱️ Click event captured on PACK button.`, 'event');
+      transitionTo('cover_entry');
+    });
+
+    coverInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        const val = coverInput.value.trim();
+        addLog(`⌨️ Input received on Cover ID field: "${val}" (Enter pressed)`, 'event');
+        addLog(`✅ Cover ID registered: "${val}"`, 'success');
+        transitionTo('wait_scan_next');
+      }
+    });
+
+    scanNextBtn.addEventListener('click', () => {
+      addLog(`🖱️ Click event captured on Scan Next button. Cycle completed!`, 'success');
+      transitionTo('sku_entry');
+    });
+
+    // Control buttons
+    document.getElementById('resetUiBtn').addEventListener('click', resetSimulator);
+    document.getElementById('clearLogsBtn').addEventListener('click', () => {
+      logContainer.innerHTML = '';
+      addLog('Logs cleared.');
+    });
+
+    // Trigger focus if click inside the terminal workspace
+    document.querySelector('.terminal-workspace').addEventListener('click', (e) => {
+      if (currentState === 'picklist_entry') picklistInput.focus();
+      else if (currentState === 'sku_entry') skuInput.focus();
+      else if (currentState === 'cover_entry') coverInput.focus();
+    });
+
+  </script>
+</body>
+</html>

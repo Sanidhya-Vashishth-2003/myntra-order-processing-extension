@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Myntra Packer Pro</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <div>
+          <h1>Myntra Packer Pro</h1>
+          <p class="subtitle">Order Packing Automation</p>
+          <div style="font-size: 8.5px; color: #a78bfa; font-weight: 600; margin-top: 1px; letter-spacing: 0.5px;">BY SANIDHYA VASHISHTH</div>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button class="help-toggle-btn" id="openHelpBtn" title="How to Use">❓</button>
+        <div class="status-badge" id="statusBadge">IDLE</div>
+      </div>
+    </header>
+
+    <!-- Mode Tabs -->
+    <div class="mode-tabs">
+      <button class="mode-tab active" data-mode="packer" id="tabPacker">
+        <span class="mode-tab-icon">📦</span> Auto Packer
+      </button>
+      <button class="mode-tab" data-mode="manual" id="tabManual">
+        <span class="mode-tab-icon">🖨️</span> Manual Reprint
+      </button>
+    </div>
+
+    <!-- =========================================== -->
+    <!-- AUTO PACKER MODE (Original — unchanged)     -->
+    <!-- =========================================== -->
+    <div class="mode-content active" id="modePacker">
+
+      <!-- Resume Banner (hidden by default) -->
+      <section class="resume-banner" id="resumeBanner" style="display: none;">
+        <div class="resume-icon">⚠️</div>
+        <div class="resume-info">
+          <div class="resume-title">Previous run interrupted</div>
+          <div class="resume-detail" id="resumeDetail">SKU 0/0, Cycle 0/0</div>
+          <div class="resume-error" id="resumeError"></div>
+        </div>
+        <div class="resume-actions">
+          <button class="resume-btn resume-continue" id="resumeContinueBtn">
+            <span>▶</span> Continue
+          </button>
+          <button class="resume-btn resume-fresh" id="resumeFreshBtn">
+            <span>🔄</span> Start Fresh
+          </button>
+        </div>
+      </section>
+
+      <!-- Config Section -->
+      <section class="config-section">
+        <!-- Picklist ID -->
+        <div class="input-group">
+          <label for="picklistId">
+            <span class="label-icon">📋</span> Picklist ID
+          </label>
+          <input
+            type="text"
+            id="picklistId"
+            placeholder="Enter Picklist ID (e.g. PL-DEMO-1001)"
+            autocomplete="off"
+          />
+        </div>
+
+        <!-- CSV Upload -->
+        <div class="input-group">
+          <label for="csvUpload">
+            <span class="label-icon">📄</span> SKU File (CSV)
+          </label>
+          <div class="file-upload-wrapper">
+            <button id="csvUploadBtn" class="file-btn">
+              Choose CSV File
+            </button>
+            <input type="file" id="csvUpload" accept=".csv" hidden />
+            <span class="file-name" id="fileName">No file selected</span>
+          </div>
+          <div class="sku-count" id="skuCount"></div>
+        </div>
+
+        <!-- Cover ID -->
+        <div class="input-group">
+          <label for="coverId">
+            <span class="label-icon">📦</span> Cover ID
+          </label>
+          <input
+            type="text"
+            id="coverId"
+            value="COVER-DEMO-01"
+            placeholder="Cover ID"
+          />
+        </div>
+
+        <!-- Settings Row -->
+        <div class="settings-row">
+          <div class="input-group half">
+            <label for="cyclesPerSKU">
+              <span class="label-icon">🔄</span> Cycles/SKU
+            </label>
+            <input
+              type="number"
+              id="cyclesPerSKU"
+              value="10"
+              min="1"
+              max="100"
+            />
+          </div>
+          <div class="input-group half">
+            <label for="stepDelay">
+              <span class="label-icon">⏱️</span> Delay (ms)
+            </label>
+            <input
+              type="number"
+              id="stepDelay"
+              value="800"
+              min="200"
+              max="5000"
+              step="100"
+            />
+          </div>
+        </div>
+
+        <!-- Overlay Theme Selector -->
+        <div class="input-group">
+          <label>
+            <span class="label-icon">🎨</span> Processing Theme
+          </label>
+          <div class="theme-selector" id="themeSelector">
+            <label class="theme-option selected" data-theme="buddy">
+              <input type="radio" name="overlayTheme" value="buddy" checked hidden />
+              <div class="theme-preview theme-preview-buddy">
+                <div class="tp-face">
+                  <div class="tp-eyes"><span></span><span></span></div>
+                  <div class="tp-mouth"></div>
+                </div>
+              </div>
+              <span class="theme-name">Buddy</span>
+            </label>
+            <label class="theme-option" data-theme="radar">
+              <input type="radio" name="overlayTheme" value="radar" hidden />
+              <div class="theme-preview theme-preview-radar">
+                <div class="tp-ring"><div class="tp-core"></div></div>
+              </div>
+              <span class="theme-name">Radar</span>
+            </label>
+            <label class="theme-option" data-theme="pulse">
+              <input type="radio" name="overlayTheme" value="pulse" hidden />
+              <div class="theme-preview theme-preview-pulse">
+                <div class="tp-pill"><div class="tp-dot"></div><div class="tp-line"></div></div>
+              </div>
+              <span class="theme-name">Pulse</span>
+            </label>
+            <label class="theme-option" data-theme="matrix">
+              <input type="radio" name="overlayTheme" value="matrix" hidden />
+              <div class="theme-preview theme-preview-matrix">
+                <div class="tp-matrix">
+                  <span>ア</span><span>0</span><span>ウ</span>
+                </div>
+              </div>
+              <span class="theme-name">Matrix</span>
+            </label>
+            <label class="theme-option" data-theme="orbit">
+              <input type="radio" name="overlayTheme" value="orbit" hidden />
+              <div class="theme-preview theme-preview-orbit">
+                <div class="tp-orbit-ring"></div>
+                <div class="tp-orbit-core"></div>
+                <div class="tp-orbit-dot"></div>
+              </div>
+              <span class="theme-name">Orbit</span>
+            </label>
+            <label class="theme-option" data-theme="ghost">
+              <input type="radio" name="overlayTheme" value="ghost" hidden />
+              <div class="theme-preview theme-preview-ghost">
+                <div class="tp-ghost">👻</div>
+              </div>
+              <span class="theme-name">Ghost</span>
+            </label>
+            <label class="theme-option" data-theme="heartbeat">
+              <input type="radio" name="overlayTheme" value="heartbeat" hidden />
+              <div class="theme-preview theme-preview-heartbeat">
+                <div class="tp-heartbeat">💓</div>
+              </div>
+              <span class="theme-name">Heartbeat</span>
+            </label>
+            <label class="theme-option" data-theme="silent">
+              <input type="radio" name="overlayTheme" value="silent" hidden />
+              <div class="theme-preview theme-preview-silent">
+                <div class="tp-silent">🔇</div>
+              </div>
+              <span class="theme-name">Silent</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-section">
+        <button id="startBtn" class="btn btn-start" disabled>
+          <span class="btn-icon">▶</span> START
+        </button>
+        <button id="stopBtn" class="btn btn-stop" disabled>
+          <span class="btn-icon">⏹</span> STOP
+        </button>
+      </section>
+
+      <!-- Live Status -->
+      <section class="status-section" id="statusSection">
+        <div class="status-header">
+          <span class="label-icon">📊</span> Live Status
+        </div>
+        <div class="status-grid">
+          <div class="stat">
+            <span class="stat-label">SKU</span>
+            <span class="stat-value" id="statSKU">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Progress</span>
+            <span class="stat-value" id="statProgress">0 / 0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Cycle</span>
+            <span class="stat-value" id="statCycle">0 / 10</span>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+        </div>
+        <div class="status-message" id="statusMessage">Ready to start</div>
+      </section>
+
+    </div><!-- end modePacker -->
+
+    <!-- =========================================== -->
+    <!-- MANUAL REPRINT MODE (New Feature)           -->
+    <!-- =========================================== -->
+    <div class="mode-content" id="modeManual">
+
+      <!-- Config Section -->
+      <section class="config-section">
+        <!-- Tracking IDs CSV Upload -->
+        <div class="input-group">
+          <label for="trackingCsvUpload">
+            <span class="label-icon">📄</span> Tracking IDs File (CSV)
+          </label>
+          <div class="file-upload-wrapper">
+            <button id="trackingCsvUploadBtn" class="file-btn">
+              Choose CSV File
+            </button>
+            <input type="file" id="trackingCsvUpload" accept=".csv,.txt" hidden />
+            <span class="file-name" id="trackingFileName">No file selected</span>
+          </div>
+          <div class="sku-count" id="trackingIdCount"></div>
+        </div>
+
+        <!-- Delay Setting -->
+        <div class="input-group">
+          <label for="manualDelay">
+            <span class="label-icon">⏱️</span> Page Load Delay
+          </label>
+          <input
+            type="number"
+            id="manualDelay"
+            value="2000"
+            min="1"
+            max="60000"
+            step="any"
+            placeholder="e.g. 10 (sec) or 2000 (ms)"
+          />
+          <div class="input-hint">Wait time for page to load (e.g. 10 for 10s, or 2000 for 2s)</div>
+        </div>
+      </section>
+
+      <!-- Action Buttons -->
+      <section class="action-section">
+        <button id="manualStartBtn" class="btn btn-start" disabled>
+          <span class="btn-icon">🖨️</span> START REPRINT
+        </button>
+        <button id="manualStopBtn" class="btn btn-stop" disabled>
+          <span class="btn-icon">⏹</span> STOP
+        </button>
+      </section>
+
+      <!-- Live Status -->
+      <section class="status-section" id="manualStatusSection">
+        <div class="status-header">
+          <span class="label-icon">📊</span> Reprint Status
+        </div>
+        <div class="status-grid">
+          <div class="stat">
+            <span class="stat-label">Current ID</span>
+            <span class="stat-value" id="manualStatId">—</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Progress</span>
+            <span class="stat-value" id="manualStatProgress">0 / 0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Failed</span>
+            <span class="stat-value manual-stat-failed" id="manualStatFailed">0</span>
+          </div>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="manualProgressBar" style="width: 0%"></div>
+        </div>
+        <div class="status-message" id="manualStatusMessage">Upload a CSV with tracking IDs to begin</div>
+      </section>
+
+      <!-- Failed IDs Section (shown after processing) -->
+      <section class="failed-ids-section" id="failedIdsSection" style="display: none;">
+        <div class="failed-header">
+          <span class="label-icon">⚠️</span> Failed Tracking IDs
+          <button class="download-csv-btn" id="downloadFailedBtn" title="Download failed IDs as CSV">
+            📥 Download CSV
+          </button>
+        </div>
+        <div class="failed-list" id="failedIdsList">
+          <!-- Failed IDs will be rendered here -->
+        </div>
+      </section>
+
+    </div><!-- end modeManual -->
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>Myntra Packer Pro v2.2</span>
+      <div style="margin-top: 4px; font-size: 8px; color: var(--text-muted);">© 2026 Sanidhya Vashishth. All Rights Reserved.</div>
+    </footer>
+  </div>
+
+  <!-- Help / How to Use Drawer -->
+  <div class="help-drawer" id="helpDrawer">
+    <div class="help-content">
+      <div class="help-header">
+        <h3>📖 How to Use Packer Pro</h3>
+        <button id="closeHelpBtn" class="close-btn">&times;</button>
+      </div>
+      <div class="help-body">
+        <!-- Auto Packer Help -->
+        <div class="help-section-title">📦 Auto Packer Mode</div>
+        <div class="help-step">
+          <span class="step-num">1</span>
+          <div>
+            <h4>Prepare SKU CSV File</h4>
+            <p>Create a CSV file. The first row must be <code>SKU</code>, followed by your SKU barcodes.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">2</span>
+          <div>
+            <h4>Enter Fields</h4>
+            <p>Enter the Picklist ID, load your CSV, and enter the Cover ID.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">3</span>
+          <div>
+            <h4>Choose Theme</h4>
+            <p>Pick a processing overlay theme — Buddy, Radar, Pulse, Matrix, Orbit, Ghost, Heartbeat, or Silent (no overlay).</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">4</span>
+          <div>
+            <h4>Open Portal & Start</h4>
+            <p>Navigate to the Myntra mDirect portal (or simulator tab) and click <strong>START</strong>.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">5</span>
+          <div>
+            <h4>Resume on Error</h4>
+            <p>If an error occurs, fix the issue and re-open the extension. You'll see a <strong>Continue</strong> option to resume from where you left off.</p>
+          </div>
+        </div>
+
+        <!-- Manual Reprint Help -->
+        <div class="help-section-title" style="margin-top: 16px;">🖨️ Manual Reprint Mode</div>
+        <div class="help-step">
+          <span class="step-num">1</span>
+          <div>
+            <h4>Prepare Tracking IDs CSV</h4>
+            <p>Create a CSV/text file with one tracking ID per line (e.g., <code>DEMO-TRK-0001</code>).</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">2</span>
+          <div>
+            <h4>Upload & Start</h4>
+            <p>Upload the file and click <strong>START REPRINT</strong>. The extension navigates to <code>Orders/Search</code>, taps on <strong>In Transit</strong>, selects <strong>Tracking Id</strong>, searches each ID, clicks <strong>REPRINT SHIPPING LABEL & INVOICE</strong>, waits for the QZ print confirmation, and repeats for all IDs.</p>
+          </div>
+        </div>
+        <div class="help-step">
+          <span class="step-num">3</span>
+          <div>
+            <h4>Download Failed IDs</h4>
+            <p>Any tracking IDs that fail (page error, button not found) will be collected. Download them as a CSV when processing is complete.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

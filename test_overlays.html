@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Overlay Theme Preview</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0f1117;
+      color: #e8eaf0;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      padding: 24px;
+      min-height: 100vh;
+    }
+    h1 { font-size: 20px; margin-bottom: 8px; }
+    .sub { color: #8b8fa3; font-size: 13px; margin-bottom: 24px; }
+    .controls {
+      display: flex; gap: 8px; margin-bottom: 24px;
+      flex-wrap: wrap; align-items: center;
+    }
+    .controls label { font-size: 12px; color: #8b8fa3; margin-right: 4px; }
+    .controls button {
+      background: #1e2130; color: #e8eaf0; border: 1px solid #2a2d3e;
+      padding: 8px 16px; border-radius: 8px; cursor: pointer;
+      font-size: 12px; font-weight: 600; transition: all 0.2s;
+    }
+    .controls button:hover { border-color: #6c5ce7; }
+    .controls button.active { background: #6c5ce7; border-color: #6c5ce7; }
+    .theme-btn { background: #252838 !important; }
+    .theme-btn.active { background: linear-gradient(135deg, #6c5ce7, #a78bfa) !important; }
+    .info {
+      position: fixed; bottom: 12px; left: 12px;
+      font-size: 11px; color: #5c6078;
+      background: rgba(15,17,23,0.9); padding: 8px 12px;
+      border-radius: 8px; border: 1px solid #2a2d3e;
+    }
+    .info strong { color: #a78bfa; }
+  </style>
+</head>
+<body>
+  <h1>🎨 Overlay Theme Live Preview</h1>
+  <p class="sub">Select a theme and state to test the overlay in the bottom-right corner of this page.</p>
+
+  <div class="controls">
+    <label>Theme:</label>
+    <button class="theme-btn active" onclick="switchTheme('buddy', this)">🤖 Buddy</button>
+    <button class="theme-btn" onclick="switchTheme('radar', this)">📡 Radar</button>
+    <button class="theme-btn" onclick="switchTheme('pulse', this)">🌊 Pulse</button>
+    <button class="theme-btn" onclick="switchTheme('matrix', this)">🟢 Matrix</button>
+    <button class="theme-btn" onclick="switchTheme('orbit', this)">🪐 Orbit</button>
+    <button class="theme-btn" onclick="switchTheme('ghost', this)">👻 Ghost</button>
+    <button class="theme-btn" onclick="switchTheme('heartbeat', this)">💓 Heartbeat</button>
+    <button class="theme-btn" onclick="switchTheme('silent', this)">🔇 Silent</button>
+  </div>
+
+  <div class="controls">
+    <label>State:</label>
+    <button class="state-btn active" onclick="switchState('working', this)">⚙️ Working</button>
+    <button class="state-btn" onclick="switchState('success', this)">✅ Success</button>
+    <button class="state-btn" onclick="switchState('error', this)">❌ Error</button>
+    <button class="state-btn" onclick="switchState('done', this)">🏁 Done</button>
+    <button class="state-btn" onclick="switchState('idle', this)">💤 Idle</button>
+  </div>
+
+  <div class="info">
+    Current: <strong id="infoTheme">buddy</strong> / <strong id="infoState">working</strong>
+    — look at the <strong>bottom-right corner</strong> ↘
+  </div>
+
+  <!-- Load overlay engine directly -->
+  <script src="overlay.js"></script>
+  <script>
+    let currentTheme = 'buddy';
+    let currentState = 'working';
+
+    const stateMessages = {
+      idle: 'Ready to start',
+      working: 'Processing SKU-A cycle 3/10...',
+      success: '✅ Cycle complete!',
+      error: '❌ SKU not found!',
+      done: '🏁 All done — 50 cycles finished!'
+    };
+
+    // Create initial overlay
+    PackerOverlay.create('buddy');
+    PackerOverlay.update('working', stateMessages['working']);
+
+    function switchTheme(theme, btn) {
+      // Update button states
+      document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      currentTheme = theme;
+      document.getElementById('infoTheme').textContent = theme;
+
+      // Recreate overlay with new theme
+      PackerOverlay.remove();
+      setTimeout(() => {
+        PackerOverlay.create(theme);
+        PackerOverlay.update(currentState, stateMessages[currentState]);
+      }, 350);
+    }
+
+    function switchState(state, btn) {
+      document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      currentState = state;
+      document.getElementById('infoState').textContent = state;
+
+      PackerOverlay.update(state, stateMessages[state]);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,32 @@
+{
+  "manifest_version": 3,
+  "name": "Myntra Packer Pro",
+  "version": "2.2.0",
+  "author": "Sanidhya Vashishth",
+  "description": "Automate order packing & manual reprint on Myntra mDirect portal",
+  "permissions": ["activeTab", "scripting", "storage", "tabs"],
+  "host_permissions": ["https://mdirect.myntrainfo.com/*", "http://localhost/*", "http://127.0.0.1/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://mdirect.myntrainfo.com/*", "http://localhost/*", "http://127.0.0.1/*"],
+      "js": ["utils.js", "overlay.js", "content.js", "manual_reprint.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}
