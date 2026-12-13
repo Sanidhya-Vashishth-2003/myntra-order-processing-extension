@@ -1,5 +1,7 @@
 # Myntra Order Processing Extension (Packer Pro v2.2.0)
 
+![Myntra Order Processing Extension Preview](./assets/preview.png)
+
 A Manifest V3 Chrome extension for streamlining picklist order packing and manual tracking label reprints, complete with live HUD progress overlays and a standalone offline warehouse terminal simulator (`mock_myntra.html`).
 
 > **Zero Operational Data Included:** No SKU CSV files, picklist IDs, cover IDs, or tracking numbers are stored in this repository. All examples in the UI use generic demo placeholders (`PL-DEMO-1001`, `COVER-DEMO-01`, `DEMO-TRK-0001`).
